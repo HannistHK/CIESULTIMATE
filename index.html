@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyOS — Exam Prep Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">◈</span>
+        <span class="logo-text">StudyOS</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <nav class="nav-menu">
+      <button class="nav-item active" data-panel="dashboard" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">⊡</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" data-panel="planner">
+        <span class="nav-icon" aria-hidden="true">◰</span>
+        <span class="nav-label">Study Planner</span>
+      </button>
+      <button class="nav-item" data-panel="progress">
+        <span class="nav-icon" aria-hidden="true">◈</span>
+        <span class="nav-label">Progress</span>
+      </button>
+      <button class="nav-item" data-panel="tasks">
+        <span class="nav-icon" aria-hidden="true">◧</span>
+        <span class="nav-label">Daily Tasks</span>
+      </button>
+      <button class="nav-item" data-panel="focus">
+        <span class="nav-icon" aria-hidden="true">◎</span>
+        <span class="nav-label">Focus Mode</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="streak-badge" id="streak-badge" aria-live="polite">
+        <span class="streak-icon" aria-hidden="true">◆</span>
+        <span id="streak-count">0</span> day streak
+      </div>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode">
+        <span class="theme-icon" aria-hidden="true">◑</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN CONTENT ══════════════ -->
+  <main class="main" id="main-content">
+
+    <!-- ─── TOP BAR ─── -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="breadcrumb">
+          <span id="panel-breadcrumb">Dashboard</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="motivation-chip" id="motivation-chip" aria-live="polite">
+          <span id="motivation-text">Stay consistent ✦</span>
+        </div>
+        <button class="add-exam-btn" id="add-exam-btn" aria-label="Add new exam">
+          <span aria-hidden="true">+</span> Add Exam
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════ PANEL: DASHBOARD ══════════ -->
+    <section class="panel active" id="panel-dashboard" aria-label="Dashboard overview">
+
+      <!-- Countdowns Grid -->
+      <div class="section-header">
+        <h2 class="section-title">Exam Countdowns</h2>
+        <span class="section-sub" id="next-exam-label">Next exam in — days</span>
+      </div>
+
+      <div class="countdowns-grid" id="countdowns-grid" role="list">
+        <!-- dynamically rendered -->
+        <div class="countdown-empty" id="countdown-empty" aria-live="polite">
+          <span class="empty-icon" aria-hidden="true">◎</span>
+          <p>No exams added yet.</p>
+          <p>Click <strong>+ Add Exam</strong> to get started.</p>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row" role="region" aria-label="Study statistics">
+        <div class="stat-card">
+          <span class="stat-label">Today's Tasks</span>
+          <span class="stat-value" id="stat-tasks">0/0</span>
+          <div class="stat-bar-wrap"><div class="stat-bar" id="stat-bar-tasks"></div></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Study Hours Today</span>
+          <span class="stat-value" id="stat-hours">0h 0m</span>
+          <div class="stat-bar-wrap"><div class="stat-bar" id="stat-bar-hours"></div></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Past Papers Done</span>
+          <span class="stat-value" id="stat-papers">0</span>
+          <div class="stat-bar-wrap"><div class="stat-bar" id="stat-bar-papers"></div></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Avg. Subject Progress</span>
+          <span class="stat-value" id="stat-avg">0%</span>
+          <div class="stat-bar-wrap"><div class="stat-bar" id="stat-bar-avg"></div></div>
+        </div>
+      </div>
+
+      <!-- Today's Plan Preview -->
+      <div class="section-header">
+        <h2 class="section-title">Today's Agenda</h2>
+        <button class="text-btn" data-panel="tasks">View all →</button>
+      </div>
+      <div class="agenda-preview" id="agenda-preview">
+        <p class="empty-msg">No tasks for today. Go to <em>Daily Tasks</em> to add some.</p>
+      </div>
+
+    </section>
+
+    <!-- ══════════ PANEL: STUDY PLANNER ══════════ -->
+    <section class="panel" id="panel-planner" aria-label="Study planner">
+      <div class="section-header">
+        <h2 class="section-title">Study Planner</h2>
+        <button class="btn-primary" id="generate-plan-btn">Generate AI Plan</button>
+      </div>
+
+      <div class="planner-grid">
+        <!-- Subjects -->
+        <div class="planner-card">
+          <h3 class="card-title">Subjects</h3>
+          <div class="subject-list" id="subject-list" role="list"></div>
+          <div class="add-row">
+            <input type="text" id="subject-input" class="text-input" placeholder="Add subject…" aria-label="Subject name" maxlength="40" />
+            <button class="btn-ghost" id="add-subject-btn" aria-label="Add subject">Add</button>
+          </div>
+        </div>
+
+        <!-- Weak Topics -->
+        <div class="planner-card">
+          <h3 class="card-title">Weak Topics</h3>
+          <div class="weak-list" id="weak-list" role="list"></div>
+          <div class="add-row">
+            <input type="text" id="weak-input" class="text-input" placeholder="e.g. Organic Chemistry…" aria-label="Weak topic" maxlength="60" />
+            <button class="btn-ghost" id="add-weak-btn" aria-label="Add weak topic">Add</button>
+          </div>
+        </div>
+
+        <!-- Generated Plan -->
+        <div class="planner-card span-2" id="plan-card">
+          <h3 class="card-title">Generated Study Plan</h3>
+          <div id="generated-plan" class="plan-output">
+            <p class="empty-msg">Add subjects and click <strong>Generate AI Plan</strong> to build your personalized study schedule.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PANEL: PROGRESS ══════════ -->
+    <section class="panel" id="panel-progress" aria-label="Progress tracking">
+      <div class="section-header">
+        <h2 class="section-title">Progress Tracker</h2>
+      </div>
+
+      <div class="progress-grid">
+        <!-- Subject progress -->
+        <div class="progress-card span-2">
+          <h3 class="card-title">Subject Completion</h3>
+          <div id="subject-progress-list" role="list">
+            <p class="empty-msg">Add subjects in the Planner to track progress.</p>
+          </div>
+        </div>
+
+        <!-- Past Papers -->
+        <div class="progress-card">
+          <h3 class="card-title">Past Papers Log</h3>
+          <div class="paper-log" id="paper-log" role="list"></div>
+          <div class="add-row">
+            <input type="text" id="paper-name-input" class="text-input" placeholder="Paper name / code…" maxlength="50" />
+            <input type="number" id="paper-score-input" class="text-input score-input" placeholder="Score %" min="0" max="100" aria-label="Score percentage" />
+            <button class="btn-ghost" id="add-paper-btn">Log</button>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="progress-card">
+          <h3 class="card-title">Revision Notes</h3>
+          <textarea class="notes-area" id="revision-notes" placeholder="Jot down quick notes, formulas, or reminders…" aria-label="Revision notes"></textarea>
+          <button class="btn-ghost save-notes-btn" id="save-notes-btn">Save Notes</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PANEL: DAILY TASKS ══════════ -->
+    <section class="panel" id="panel-tasks" aria-label="Daily tasks">
+      <div class="section-header">
+        <h2 class="section-title">Daily Tasks</h2>
+        <div class="task-meta">
+          <span id="task-date" class="date-label"></span>
+          <button class="btn-ghost" id="clear-done-btn">Clear done</button>
+        </div>
+      </div>
+
+      <div class="tasks-layout">
+        <div class="task-input-area">
+          <input type="text" id="task-input" class="text-input" placeholder="Add a task… (e.g. Solve 3 past papers)" maxlength="80" aria-label="New task" />
+          <select id="task-priority" class="select-input" aria-label="Task priority">
+            <option value="high">High Priority</option>
+            <option value="med" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <button class="btn-primary" id="add-task-btn">Add Task</button>
+        </div>
+
+        <div class="task-list" id="task-list" role="list" aria-label="Task list">
+          <p class="empty-msg" id="task-empty">No tasks yet. Add your first task above.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PANEL: FOCUS MODE ══════════ -->
+    <section class="panel" id="panel-focus" aria-label="Focus mode">
+      <div class="focus-container">
+        <div class="focus-label-top">Focus Session</div>
+
+        <div class="pomodoro-ring" role="timer" aria-live="polite" aria-label="Pomodoro timer">
+          <svg class="ring-svg" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-bg" cx="100" cy="100" r="88" />
+            <circle class="ring-progress" id="ring-progress" cx="100" cy="100" r="88" />
+          </svg>
+          <div class="ring-inner">
+            <div class="timer-display" id="timer-display">25:00</div>
+            <div class="timer-mode" id="timer-mode">Focus</div>
+          </div>
+        </div>
+
+        <div class="focus-controls">
+          <button class="focus-btn" id="timer-start" aria-label="Start timer">▶ Start</button>
+          <button class="focus-btn secondary" id="timer-reset" aria-label="Reset timer">↺ Reset</button>
+        </div>
+
+        <div class="session-selector" role="group" aria-label="Session duration">
+          <button class="session-chip active" data-mins="25">25m Focus</button>
+          <button class="session-chip" data-mins="5">5m Break</button>
+          <button class="session-chip" data-mins="15">15m Break</button>
+          <button class="session-chip" data-mins="50">50m Deep</button>
+        </div>
+
+        <div class="session-stats">
+          <div class="s-stat">
+            <span class="s-label">Sessions today</span>
+            <span class="s-val" id="sessions-today">0</span>
+          </div>
+          <div class="s-stat">
+            <span class="s-label">Focus time</span>
+            <span class="s-val" id="total-focus">0m</span>
+          </div>
+          <div class="s-stat">
+            <span class="s-label">Current streak</span>
+            <span class="s-val" id="focus-streak">0 days</span>
+          </div>
+        </div>
+
+        <div class="focus-tip" id="focus-tip" aria-live="polite">
+          "Lock in. Every minute of deep work compounds."
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════ ADD EXAM MODAL ══════════════ -->
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Add New Exam</h2>
+        <button class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="exam-name">Exam Name</label>
+          <input type="text" id="exam-name" class="text-input" placeholder="e.g. CIE Physics Paper 1" maxlength="60" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="exam-date">Exam Date</label>
+          <input type="date" id="exam-date" class="text-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="exam-board">Exam Board (optional)</label>
+          <input type="text" id="exam-board" class="text-input" placeholder="e.g. Cambridge CIE" maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="exam-color">Color Tag</label>
+          <div class="color-picker" id="color-picker" role="group" aria-label="Choose exam color">
+            <button class="color-swatch active" data-color="teal" aria-label="Teal" style="--sw:#2dd4bf"></button>
+            <button class="color-swatch" data-color="violet" aria-label="Violet" style="--sw:#a78bfa"></button>
+            <button class="color-swatch" data-color="amber" aria-label="Amber" style="--sw:#fbbf24"></button>
+            <button class="color-swatch" data-color="rose" aria-label="Rose" style="--sw:#fb7185"></button>
+            <button class="color-swatch" data-color="sky" aria-label="Sky" style="--sw:#38bdf8"></button>
+            <button class="color-swatch" data-color="lime" aria-label="Lime" style="--sw:#a3e635"></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="modal-cancel">Cancel</button>
+        <button class="btn-primary" id="modal-save">Add Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TOAST NOTIFICATIONS ══════════════ -->
+  <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
